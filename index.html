@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Blind Box Art Toy</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
+
+:root{
+  --pear:#EEBF43;
+  --tomato:#C54F2D;
+  --crema:#F2E7CB;
+  --mint:#94B38A;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:'Jua',sans-serif;
+  font-weight:700;
+  background:linear-gradient(135deg,
+    rgba(238,191,67,.38),
+    rgba(242,231,203,.65),
+    rgba(148,179,138,.38),
+    rgba(197,79,45,.28));
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+
+.secret-bg{
+  background:linear-gradient(135deg,
+    rgba(255,0,120,.25),
+    rgba(255,215,0,.35),
+    rgba(0,220,255,.25),
+    rgba(150,255,120,.25));
+  background-size:300% 300%;
+  animation:rainbow 3s infinite alternate;
+}
+
+@keyframes rainbow{
+  from{background-position:left}
+  to{background-position:right}
+}
+
+.app{
+  width:min(430px,92vw);
+  padding:24px;
+  text-align:center;
+}
+
+.logo{
+    width:240px;
+    display:block;
+    margin:0 auto 20px;
+}
+
+.gift{
+  font-size:120px;
+  animation:float 1.2s ease-in-out infinite;
+  filter:drop-shadow(0 12px 14px rgba(0,0,0,.18));
+}
+
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-18px)}
+}
+
+.shake{
+  animation:shake .18s infinite, glow .7s infinite alternate;
+}
+
+@keyframes shake{
+  0%{transform:rotate(-5deg)}
+  50%{transform:rotate(5deg)}
+  100%{transform:rotate(-5deg)}
+}
+
+@keyframes glow{
+  from{filter:drop-shadow(0 0 8px #fff)}
+  to{filter:drop-shadow(0 0 28px var(--pear))}
+}
+
+button{
+  margin:24px 0;
+  padding:15px 42px;
+  border:none;
+  border-radius:999px;
+  background:var(--tomato);
+  font-weight:700;
+  color:white;
+  font-size:22px;
+  font-family:inherit;
+  cursor:pointer;
+  box-shadow:0 10px 20px rgba(197,79,45,.35);
+}
+
+button:active{transform:scale(.96)}
+
+.card{
+  margin:auto;
+  padding:20px;
+  border-radius:26px;
+  background:rgba(242,231,203,.72);
+  backdrop-filter:blur(8px);
+  box-shadow:0 12px 30px rgba(0,0,0,.16);
+  display:none;
+  position:relative;
+}
+
+.card.show{
+  display:block;
+  animation:pop .55s ease;
+}
+
+@keyframes pop{
+  0%{transform:scale(.4) rotate(-8deg);opacity:0}
+  70%{transform:scale(1.08)}
+  100%{transform:scale(1);opacity:1}
+}
+
+.toy{
+  width:220px;
+  height:220px;
+  object-fit:contain;
+  display:block;
+  margin:auto;
+  animation:pop .5s;
+}
+
+.name{
+  margin-top:8px;
+  padding:12px;
+  border-radius:18px;
+  font-weight:700;
+  background:rgba(255,255,255,.45);
+  color:#4d5f45;
+  font-size:24px;
+}
+
+.secret{
+  background:rgba(255,215,0,.42);
+  border:2px solid rgba(255,215,0,.9);
+}
+
+.sparkle{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  font-size:24px;
+  animation:sparkle 1s infinite alternate;
+}
+
+@keyframes sparkle{
+  from{opacity:.35;transform:scale(.9)}
+  to{opacity:1;transform:scale(1.08)}
+}
+
+.card-buttons{
+  display:none;
+  justify-content:center;
+  align-items:center;
+  gap:12px;
+  margin-top:18px;
+}
+
+.card-buttons.show{
+  display:flex;
+}
+
+.card-buttons button{
+  margin:0;
+  padding:13px 28px;
+  font-size:20px;
+}
+
+#backBtn{
+  background:var(--mint);
+}
+
+#randomAgainBtn{
+  background:var(--tomato);
+}
+
+@media (max-width:360px){
+  .card-buttons{
+    flex-direction:column;
+  }
+
+  .card-buttons button{
+    width:100%;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <img src="logo foodie.png" class="logo" alt="Foodie Logo">
+
+  <div id="gift" class="gift">🎁</div>
+
+  <button id="randomBtn" onclick="randomToy()">RANDOM</button>
+
+  <div id="card" class="card">
+    <div id="sparkle" class="sparkle"></div>
+    <img id="toy" class="toy" src="" alt="">
+    <div id="name" class="name"></div>
+  </div>
+
+  <div id="cardButtons" class="card-buttons">
+    <button id="backBtn" onclick="goBack()">BACK</button>
+    <button id="randomAgainBtn" onclick="randomToy()">RANDOM</button>
+  </div>
+</div>
+
+<script>
+const toys = [
+  { name:"BURGERToo", image:"BURGERToo.png", secret:false },
+  { name:"BOBAToo", image:"BOBAToo.png", secret:false },
+  { name:"DONUToo", image:"DONUToo.png", secret:false },
+  { name:"RAMENToo", image:"RAMENToo.png", secret:false },
+  { name:"TooMOUSE", image:"TooMOUSE.png", secret:true }
+];
+
+const gift = document.getElementById("gift");
+const card = document.getElementById("card");
+const toy = document.getElementById("toy");
+const nameBox = document.getElementById("name");
+const sparkle = document.getElementById("sparkle");
+const randomBtn = document.getElementById("randomBtn");
+const backBtn = document.getElementById("backBtn");
+const randomAgainBtn = document.getElementById("randomAgainBtn");
+const cardButtons = document.getElementById("cardButtons");
+
+function pickToy(){
+  const pool = [
+    ...toys.filter(t=>!t.secret).flatMap(t=>Array(20).fill(t)),
+    toys.find(t=>t.secret)
+  ];
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+
+function sound(type="normal"){
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if(!AudioContextClass) return;
+
+  const ctx = new AudioContextClass();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.type = "triangle";
+  osc.frequency.value = type === "secret" ? 880 : 440;
+
+  gain.gain.setValueAtTime(.2, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .45);
+
+  osc.start();
+  osc.stop(ctx.currentTime + .45);
+}
+
+function randomToy(){
+  const pick = pickToy();
+
+  card.className = "card";
+  sparkle.textContent = "";
+  document.body.classList.remove("secret-bg");
+
+  gift.style.display = "block";
+  gift.textContent = "🎁";
+  gift.classList.add("shake");
+
+  randomBtn.style.display = "none";
+  cardButtons.classList.remove("show");
+
+  sound();
+
+  setTimeout(()=>{
+    gift.classList.remove("shake");
+    gift.style.display = "none";
+
+    toy.src = pick.image;
+    toy.alt = pick.name;
+    nameBox.textContent = pick.name;
+
+    card.className = pick.secret ? "card show secret" : "card show";
+    cardButtons.classList.add("show");
+
+    if(pick.secret){
+      document.body.classList.add("secret-bg");
+      sound("secret");
+	setTimeout(()=>sound("secret"),150);
+        setTimeout(()=>sound("secret"),300);
+    }else{
+      sound();
+    }
+  },3000);
+}
+
+function goBack(){
+  card.className = "card";
+  document.body.classList.remove("secret-bg");
+
+  gift.style.display = "block";
+  gift.textContent = "🎁";
+  gift.classList.remove("shake");
+
+  toy.src = "";
+  toy.alt = "";
+  nameBox.textContent = "";
+  sparkle.textContent = "";
+
+  randomBtn.style.display = "inline-block";
+  cardButtons.classList.remove("show");
+}
+</script>
+</body>
+</html>
